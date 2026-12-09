@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PIXEL STRIKE — 像素战术射击</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- 战斗 HUD -->
+  <div id="hud" class="hidden">
+    <div id="crosshair">
+      <i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i>
+      <span id="ch-dot"></span>
+    </div>
+    <div id="hitmarker">✕</div>
+    <div id="damage"></div>
+
+    <div class="hud-top">
+      <div id="round-info">DEATHMATCH · 击杀 <b id="my-kills">0</b></div>
+      <div id="feed"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-left">
+        <div class="stat"><span class="lbl">HP</span><span id="hp-val">100</span></div>
+        <div class="bar"><i id="hp-bar"></i></div>
+        <div class="stat small"><span class="lbl">KILLS</span><span id="k-val">0</span> <span class="lbl">DEATHS</span><span id="d-val">0</span></div>
+      </div>
+      <div class="hud-right">
+        <div id="weapon-name">RIFLE</div>
+        <div class="ammo"><span id="ammo-mag">30</span><span class="sep">/</span><span id="ammo-res">120</span></div>
+        <div id="weapon-slots"></div>
+      </div>
+    </div>
+
+    <div id="center-msg"></div>
+    <div id="reload-hint">R 换弹</div>
+  </div>
+
+  <!-- 记分板 -->
+  <div id="scoreboard" class="hidden">
+    <h2>战场数据</h2>
+    <table>
+      <thead><tr><th>玩家</th><th>击杀</th><th>死亡</th><th>状态</th></tr></thead>
+      <tbody id="sb-body"></tbody>
+    </table>
+    <p class="hint">松开 Tab 关闭</p>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="menu">
+    <div class="menu-box">
+      <h1>PIXEL<span>STRIKE</span></h1>
+      <p class="sub">像素战术射击 · 3D 第一人称</p>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="solo">单人训练</button>
+        <button class="tab" data-tab="online">联机对战</button>
+        <button class="tab" data-tab="help">操作说明</button>
+      </div>
+
+      <div class="panel" data-panel="solo">
+        <label class="row"><span>BOT 数量</span>
+          <input id="bot-count" type="range" min="0" max="9" step="1" value="4" />
+          <b id="bot-count-val">4</b>
+        </label>
+        <label class="row"><span>难度</span>
+          <select id="bot-diff">
+            <option value="easy">简单</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">困难</option>
+          </select>
+        </label>
+        <label class="row"><span>地图</span>
+          <select id="map-select">
+            <option value="dust" selected>沙城 DUST</option>
+          </select>
+        </label>
+        <button id="btn-solo" class="primary">进入战场</button>
+      </div>
+
+      <div class="panel hidden" data-panel="online">
+        <label class="row"><span>昵称</span>
+          <input id="nick" type="text" maxlength="10" placeholder="PLAYER" value="" />
+        </label>
+        <label class="row"><span>服务器</span>
+          <input id="server-url" type="text" />
+        </label>
+        <p class="note">同一局域网内，其他设备用局域网地址打开本页，填入相同服务器地址即可联机（最多 10 人）。</p>
+        <button id="btn-online" class="primary">加入战斗</button>
+      </div>
+
+      <div class="panel hidden" data-panel="help">
+        <div class="keys">
+          <div><kbd>W A S D</kbd><span>移动</span></div>
+          <div><kbd>空格</kbd><span>跳跃</span></div>
+          <div><kbd>Shift</kbd><span>静步</span></div>
+          <div><kbd>Ctrl</kbd><span>下蹲</span></div>
+          <div><kbd>鼠标左键</kbd><span>开火</span></div>
+          <div><kbd>鼠标右键</kbd><span>狙击开镜</span></div>
+          <div><kbd>1-6</kbd><span>切换武器</span></div>
+          <div><kbd>Q</kbd><span>上一把武器</span></div>
+          <div><kbd>R</kbd><span>换弹</span></div>
+          <div><kbd>滚轮</kbd><span>循环切枪</span></div>
+          <div><kbd>Tab</kbd><span>记分板</span></div>
+          <div><kbd>ESC</kbd><span>暂停</span></div>
+          <div><kbd>Y</kbd><span>聊天</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-footer">v1.0 · WASD 移动 · 左键开火 · 击杀敌人获取分数</div>
+  </div>
+
+  <!-- 暂停 -->
+  <div id="pause" class="hidden">
+    <div class="pause-box">
+      <h2>已暂停</h2>
+      <button id="btn-resume" class="primary">继续战斗</button>
+      <button id="btn-quit">退出到主菜单</button>
+      <div class="settings">
+        <label class="row"><span>鼠标灵敏度</span><input id="sens" type="range" min="0.3" max="3" step="0.1" value="1" /><b id="sens-val">1.0</b></label>
+        <label class="row"><span>音量</span><input id="vol" type="range" min="0" max="1" step="0.05" value="0.6" /><b id="vol-val">60</b></label>
+      </div>
+    </div>
+  </div>
+
+  <div id="chat-bar" class="hidden"><span>说：</span><input id="chat-input" maxlength="80" /></div>
+  <div id="loading" class="hidden"><div>生成战场中…</div></div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

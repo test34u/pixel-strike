@@ -1,0 +1,21 @@
+{
+  "name": "pixel-strike",
+  "version": "1.0.0",
+  "description": "像素风 3D 战术射击游戏：单机 AI 对战 + 局域网多人联机",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "fps",
+    "three.js",
+    "pixel",
+    "websocket"
+  ],
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.23.1"
+  }
+}
