@@ -47,6 +47,15 @@ function defaultServer() {
 }
 serverInput.value = defaultServer();
 
+// GitHub Pages 等纯静态托管无法运行 WebSocket 服务，给出明确提示
+const staticHost = /\.github\.io$/i.test(location.hostname);
+if (staticHost) {
+  const note = document.querySelector('.panel[data-panel="online"] .note');
+  if (note) {
+    note.textContent = '当前为静态托管（GitHub Pages），只能游玩单机模式。外网联机请把上面的服务器地址改成你自建的 Node 服务地址（例如 Render / Railway 部署的 wss 地址）。';
+  }
+}
+
 function toWsUrl(input) {
   let s = (input || '').trim();
   if (!s) s = location.host || 'localhost:8080';
